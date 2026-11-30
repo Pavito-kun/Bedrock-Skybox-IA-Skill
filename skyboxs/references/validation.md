@@ -10,6 +10,7 @@
 6. En Minecraft, activar/apagar/cambiar cielo, reiniciar, cambiar dimensión, moverse, volar, teletransportarse y usar primera/tercera persona. Revisar Content Log con los IDs propios.
 7. Comprobar el render mínimo solicitado (por ejemplo 12 chunks) y un render superior. Comprobar gráficos normales y otros modos solo si forman parte del objetivo. No usar fog para ocultar un problema de radio o culling.
 8. Con dos clientes, verificar aislamiento de modelos y transición sin superposición. Una simulación de cien jugadores no demuestra FPS ni tráfico real a esa escala.
+9. Para cielos animados, comprobar un ciclo completo y cambios de fila del atlas con fotogramas numerados. Las seis caras deben mostrar el mismo instante. Rechazar mosaicos accidentales, paneles repetidos, bandas estiradas y saltos espaciales; seguir el [diagnóstico de atlas](animation.md#diagnosticar-un-cielo-que-se-ve-como-un-mosaico). Una captura estática correcta no demuestra continuidad temporal.
 
 ## Fallos frecuentes
 
@@ -19,6 +20,8 @@
 | Solo se ve con mucho render | Distancia de esquinas, escala, fog, posición del ancla y visibilidad de entidad |
 | Esquinas oscuras | Iluminación por cara/material, orientación y continuidad de muestreo |
 | Líneas entre caras | UV, medio texel, padding y filtrado; luego continuidad de la fuente |
+| Mosaico de cuadros de nubes distintos | Atlas entero visible, celda temporal incorrecta, escala UV duplicada, material sin transform UV o regiones repetidas |
+| Se rompe al cambiar de fila del atlas | C/R/N, orden de empaquetado y cálculo entero de fila/columna |
 | Se mueve a saltos | Seguimiento ligado a teleport de servidor; comprobar corrección cliente y umbral |
 | Se mueve al escalar | Traslación de cámara heredando escala o pivot incorrecto |
 | Caras se separan al animar | Deformación UV distinta por cara, relojes o fotogramas diferentes |

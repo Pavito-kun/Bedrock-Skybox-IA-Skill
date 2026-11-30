@@ -44,6 +44,46 @@ scale = [1/C, 1/R]
 
 Rellena las celdas sobrantes y evita seleccionarlas. Configura la geometría con dimensiones de UN fotograma y aplica escala/offset UV del atlas completo en el render controller correspondiente. Verifica que el material concreto permite esa animación UV.
 
+### Contrato entre generador, geometría y controlador
+
+No confundas **cara**, **fotograma** y **atlas**. Una cara es una de las seis vistas; un fotograma contiene las seis vistas del mismo instante; el atlas contiene varios fotogramas completos. Para el esquema de esta skill, primero monta cada cubemap 3×2 y después distribuye esos cubemaps en C×R celdas. No agrupes todos los tiempos de una cara antes de la siguiente usando el mismo controlador: esa disposición requiere otras UV.
+
+Guarda junto a las fuentes un descriptor con `tile`, orden/orientación de caras, padding, `frames`, `columns`, `rows`, `fps`, dimensiones del atlas y dimensiones de un fotograma. Generador y controlador deben derivar sus valores del mismo descriptor. No conserves columnas, filas o número de frames del cielo anterior al cambiar de textura.
+
+La relación que debe cumplir el muestreo es:
+
+```text
+frameWidth  = 3 * tile
+frameHeight = 2 * tile
+frameU = geometryPixelU / frameWidth
+frameV = geometryPixelV / frameHeight
+column = frame % C
+row = floor(frame / C)
+atlasU = (frameU + column) / C
+atlasV = (frameV + row) / R
+```
+
+`geometryPixelU/V` ya seleccionan la cara y su padding dentro del cubemap. En esta convención, `texture_width/height` de la geometría corresponden a un fotograma, no al atlas entero. La escala del atlas se aplica una sola vez: normalizar previamente por el atlas y luego volver a dividir por C/R seleccionaría una región incorrecta.
+
+Ejemplo: caras de 128, 48 fotogramas y 8 columnas dan un fotograma de 384×256 y un atlas de 3072×1536, con 6 filas. En el fotograma 9, la celda es columna 1, fila 1: offset `(1/8,1/6)` y escala `(1/8,1/6)`. Las seis caras deben seleccionar esa misma celda.
+
+Comprueba en el material de destino que el transform UV se aplica realmente. Declarar `uv_anim` sin una ruta de material compatible puede dejar visible la hoja completa. Si usas otro diseño de atlas o dimensiones de geometría, deriva su transformación completa y pruébala; no mezcles dos convenciones.
+
+### Diagnosticar un cielo que se ve como un mosaico
+
+Un cielo con parches rectangulares de nubes diferentes, techo estirado, bandas o discontinuidades grandes entre paneles es un resultado defectuoso salvo que el usuario pida explícitamente un collage. Una captura demuestra el defecto visual, pero no distingue por sí sola entre atlas mal seleccionado, proyección incorrecta, UV repetidas, material incompatible o geometría superpuesta. Inspecciona esos archivos antes de afirmar la causa.
+
+Diagnostica en este orden, dejando los recursos de prueba fuera del RP de entrega:
+
+1. **Desactiva el movimiento y usa un cubemap de un solo fotograma**, sin escala de atlas. Si persisten los cortes, arregla la fuente, orientación de caras, UV o geometría. No compenses una proyección incorrecta con más FPS.
+2. **Prueba la selección del atlas con índices visibles.** Crea pocos fotogramas de diagnóstico: cada uno con un color dominante distinto y el mismo número en sus seis caras. Congela la selección en el primero, en el último y a ambos lados de un cambio de fila. Nunca deben verse números de distintos fotogramas simultáneamente.
+3. **Verifica el controlador y material activos.** Revisa la ruta real de textura y sus dimensiones, el alias del material, los valores C/R/N y el orden de transformaciones. Confirma que no se dibuja el atlas completo ni se está leyendo una textura antigua con el layout nuevo.
+4. **Vuelve al arte con un frame congelado.** Comprueba las doce aristas, las esquinas y los polos. No asignes el panorama entero a cada cara ni la misma región UV a todos los segmentos de una esfera.
+5. **Reactiva la selección temporal.** Todas las caras comparten frame y fase. Comprueba un ciclo completo y el salto de una fila del atlas a otra; un offset fraccional que atraviesa celdas mezcla imágenes, no interpola fotogramas.
+6. **Reactiva deformaciones por separado.** Viento, ondas y flujo se calculan sobre una dirección continua antes de reproyectar. No añadas un desplazamiento UV libre sobre el atlas empaquetado: termina entrando en otra cara o fotograma. Para una deriva simple, considera rotar suavemente el modelo completo, con sus caras unidas, si ese movimiento cumple el encargo.
+
+No disimules estos defectos con fog, blur, más subdivisiones o textura más grande. Conserva la animación solicitada al corregirlos: el frame estático es una herramienta de diagnóstico, no el reemplazo final de un cielo animado.
+
 No confíes en el tamaño comprimido. Por ejemplo, 96 fotogramas con caras de 256 y una cuadrícula 8×12 producen 6144×6144: 144 MiB RGBA8 antes de mipmaps. Puede ser poco en disco y excesivo en GPU. Los mipmaps completos añaden aproximadamente un tercio; el consumo real depende del motor y formato interno.
 
 Reduce primero resolución por cara, fotogramas o capas duplicadas. Separa fondo estático detallado y elementos animados cuando el ahorro compense el coste de otra capa. No produzcas automáticamente 96 fotogramas para un cielo casi inmóvil. Comprueba el máximo de dimensión de textura de los dispositivos objetivo.
