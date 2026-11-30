@@ -1,6 +1,6 @@
 ---
 name: skyboxs
-description: Crea, anima, integra y optimiza skyboxes personalizados para addons de Minecraft Bedrock mediante geometría interior, cubemaps y seguimiento de cámara. Úsala también para corregir costuras, tirones, visibilidad o peso de esos cielos.
+description: Crea, anima, integra y optimiza skyboxes personalizados para Minecraft Bedrock, incluido el script completo del Behavior Pack con comandos, persistencia, seguimiento y limpieza. Úsala también para corregir costuras, tirones, visibilidad o peso de esos cielos.
 ---
 
 # Skyboxes personalizados para Minecraft Bedrock
@@ -23,7 +23,7 @@ Este método decora el fondo. No promete iluminación global, reflejos físicos,
 ## Flujo de trabajo
 
 1. **Prototipo estático:** genera una sola imagen panorámica o un campo direccional continuo. Conviértelo a las seis caras con una convención explícita. Lee [proyección y geometría](references/projection.md) antes de crear las UV. La herramienta [skybox.mjs](scripts/skybox.mjs) produce geometría y calcula presupuestos sin dependencias externas.
-2. **Integración mínima:** une BP, cliente, geometría, textura, material y render controller. Comprueba que el cielo se ve desde dentro, no tapa el terreno cercano y responde a encender/apagar antes de multiplicar fotogramas. Lee [integración y multijugador](references/runtime.md).
+2. **Integración y script completo:** une BP, cliente, geometría, textura, material y render controller. Lee [integración y multijugador](references/runtime.md) y [cómo escribir el script completo](references/scripting.md). Implementa el JavaScript ejecutable, su entrada en el manifiesto y todas sus dependencias locales; no entregues solo geometría, pseudocódigo ni funciones pendientes. Comprueba que el cielo se ve desde dentro, no tapa el terreno cercano y responde a encender/apagar antes de multiplicar fotogramas.
 3. **Arte y movimiento:** trabaja las nubes con masas grandes, detalle medio y bordes finos; conserva zonas de descanso visual. Para movimiento, deforma la dirección o el campo original y luego proyecta todas las caras en el mismo instante. Lee [animación y memoria](references/animation.md).
 4. **Cámara y alcance:** centra visualmente el cielo en la cámara mediante animación cliente; conserva cerca el ancla de red con trabajo limitado. Calcula el punto más lejano, no solo el centro de cada cara. Un parámetro de escala en chunks no cambia el render configurado por el jugador.
 5. **Validación y entrega:** comprueba referencias, costuras espaciales y temporales, presupuestos, aislamiento entre jugadores y limpieza. Sigue la [matriz de comprobación](references/validation.md). Separa pruebas estáticas, previews externos y comprobación real en Minecraft.
@@ -38,5 +38,7 @@ Este método decora el fondo. No promete iluminación global, reflejos físicos,
 - No prometas compatibilidad con 12 chunks, fluidez a 100 jugadores o un límite de MB solo por una fórmula. Reporta lo medido y lo pendiente.
 
 ## Entrega esperada
+
+Cuando el encargo sea crear un sistema de skyboxes, entrega también el script completo del BP, conectado al punto de entrada real del addon, junto con los JSON que consume. Incluye registro de comandos, catálogo de cielos, estado persistente, entidades por espectador, visibilidad, escala, seguimiento, recuperación y limpieza. Si ya existe ese sistema, intégralo y entrega únicamente los cambios necesarios. Una solicitud limitada al arte o la textura no requiere reescribir los scripts.
 
 Indica archivos modificados, comandos disponibles, aspecto y movimiento, tamaño empaquetado y estimación de memoria de texturas. Incluye la versión objetivo y el alcance de las pruebas. Si no puedes ejecutar herramientas, entrega los archivos y pasos reproducibles, sin afirmar que se instalaron o probaron.

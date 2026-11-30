@@ -6,7 +6,7 @@ Skills en Markdown para asistentes de IA. Cada carpeta contiene un `SKILL.md` qu
 
 [Leer la skill skyboxs](skyboxs/SKILL.md).
 
-Cubre cielos envolventes, cubemaps sin costuras, animación, seguimiento de cámara, comandos, multijugador y optimización del Resource Pack. Incluye un generador pequeño de geometría y un calculador de memoria. No contiene un pack instalable ni texturas finales.
+Cubre cielos envolventes, cubemaps sin costuras, animación, seguimiento de cámara, comandos, multijugador y optimización del Resource Pack. Incluye una [guía para que la IA escriba el script completo del Behavior Pack](skyboxs/references/scripting.md), con conexión al manifiesto, persistencia, entidades, seguimiento y limpieza; además de un generador pequeño de geometría y un calculador de memoria. No contiene un pack instalable ni texturas finales.
 
 ### Uso con cualquier asistente
 
